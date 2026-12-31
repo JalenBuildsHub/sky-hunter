@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Frozen Triage Methodology, Abstention &amp; Rubin Data Policy | Sky Hunter</title>
+  <meta name="description" content="Exact frozen Rubin LSST alert triage algorithm, MAD baseline rules, Dec 31 2026 proxy benchmark abstention findings, and NSF-DOE Rubin Data Policy (DPOL-301) attribution.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://jalenbuildshub.github.io/sky-hunter/methodology/">
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Sky Hunter by Nymrel Labs">
+  <meta property="og:title" content="Sky Hunter Methodology &amp; Rubin Data Policy">
+  <meta property="og:description" content="Frozen 7-night same-band MAD triage rule, honest abstention vs true negative distinction, and full Rubin/Fink attribution.">
+  <meta property="og:url" content="https://jalenbuildshub.github.io/sky-hunter/methodology/">
+  <meta property="og:image" content="https://jalenbuildshub.github.io/sky-hunter/assets/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sky Hunter Methodology &amp; Rubin Data Policy">
+  <meta name="twitter:description" content="Frozen 7-night same-band MAD triage rule, honest abstention, and Rubin DPOL-301 attribution.">
+  <meta name="twitter:image" content="https://jalenbuildshub.github.io/sky-hunter/assets/og-card.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Frozen Triage Methodology, Abstention & Rubin Data Policy",
+    "description": "Deterministic Rubin LSST alert candidate triage algorithm, Dec 31 2026 proxy abstention benchmark, and NSF-DOE Rubin Data Policy attribution.",
+    "datePublished": "2026-12-31",
+    "dateModified": "2026-12-31",
+    "mainEntityOfPage": "https://jalenbuildshub.github.io/sky-hunter/methodology/",
+    "author": { "@id": "https://nymrel.com/#organization" },
+    "publisher": { "@id": "https://nymrel.com/#organization" }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark" aria-hidden="true">SH</span>
+        <span>Sky Hunter</span>
+        <span class="brand-sub">Rubin LSST</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary">
+        <ul>
+          <li><a href="../">Live Explorer</a></li>
+          <li><a href="../guide/">Rubin Alert Guide</a></li>
+          <li><a href="./" aria-current="page">Method &amp; Data Policy</a></li>
+          <li><a href="https://github.com/nymrel/labs/tree/main/lanes/sky" target="_blank" rel="noopener">Nymrel Labs Source ↗</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container prose" tabindex="-1">
+    <span class="eyebrow">Open Reproducible Contract · Commit a54398a</span>
+    <h1 style="margin: 0; font-size: clamp(1.8rem, 4vw, 2.7rem); line-height: 1.15;">Frozen Triage Methodology &amp; Rubin Data Policy</h1>
+    <p class="hero-lead">
+      Sky Hunter runs the exact JavaScript port of <a href="https://github.com/nymrel/labs/tree/a54398a22a84a7395349ed32daa1d2ac6d3dbbb8/lanes/sky" target="_blank" rel="noopener">nymrel/labs/lanes/sky/lane.py</a>.
+      Thresholds are frozen before scoring and never tuned post-hoc to manufacture alerts.
+    </p>
+
+    <div class="panel">
+      <h2>Deterministic Scoring Rule</h2>
+      <ol class="muted">
+        <li>Request only original LSST <code class="mono">r:</code> fields (<code class="mono">r:diaObjectId</code>, <code class="mono">r:diaSourceId</code>, <code class="mono">r:midpointMjdTai</code>, <code class="mono">r:band</code>, <code class="mono">r:psfFlux</code>, <code class="mono">r:psfFluxErr</code>, <code class="mono">r:reliability</code>, <code class="mono">r:glint_trail</code>).</li>
+        <li>Reject malformed rows, drop conflicting duplicate <code class="mono">r:diaSourceId</code> records, exclude <code class="mono">r:glint_trail = true</code>, and keep detections with <code class="mono">|flux| / err &ge; 5</code>.</li>
+        <li>Group strictly within each <code class="mono">(diaObjectId, band)</code> by integer TAI night (<code class="mono">floor(mjd)</code>), taking the nightly median flux and median error so repeated same-night visits never inflate significance.</li>
+        <li>Require at least <strong>7 same-band nights</strong>, latest two nights separated by <strong>&le; 7 days</strong>, and at least <strong>5 prior baseline nights</strong> inside the preceding 90 days (up to 20 most recent).</li>
+        <li>Compute historical median and robust scatter (<code class="mono">1.4826 &times; MAD</code>), then evaluate standardized deviation <code class="mono">(flux - median) / hypot(max(robust_scatter, median_err), night_err)</code> on both recent nights.</li>
+        <li>Flag as <code class="mono">candidate_requires_human_review</code> only when both recent nights move in the same direction with minimum absolute deviation <code class="mono">&ge; 5</code>. Score = <code class="mono">min(1.0, min_abs_dev / 20)</code>.</li>
+      </ol>
+    </div>
+
+    <div class="panel">
+      <h2>Why Abstention Is a First-Class Result (Dec 31, 2026 Proxy Benchmark)</h2>
+      <p class="muted">
+        In Nymrel Labs' first frozen broker-tag proxy cohort (manifest SHA-256 <code class="mono">568720be6d3b628d…</code>, 1,053 observations across 3 Fink TNS SN Ia tagged objects),
+        <strong>all 3 objects abstained (0/3 coverage; Wilson 95% upper bound 56.15%)</strong> because every quality-passing band/day window had at most 1–4 same-band historical nights—below the frozen 7-night floor.
+        We preserve that unsuccessful proxy result publicly: <em>an abstention is not a true negative, and thin cadence is never a reason to lower thresholds after seeing outcomes.</em>
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2>Data Rights &amp; Required Attribution</h2>
+      <ul class="muted">
+        <li><strong>Rubin Data Policy (DPOL-301):</strong> Alert packets and prompt light curves are world-public and shareable. Proprietary annual-release images are never accessed.</li>
+        <li><strong>No bulk redistribution:</strong> This repo commits zero raw Fink JSON responses; users fetch single objects directly from <code class="mono">api.lsst.fink-portal.org</code> (bounded, no retry loops).</li>
+        <li><strong>Citation:</strong> Uses NSF–DOE Vera C. Rubin Observatory LSST public alert data through the Fink community broker. Cite Möller et al. (2021), MNRAS 501(3), 3272–3288 (<a href="https://doi.org/10.1093/mnras/staa3602" target="_blank" rel="noopener">doi:10.1093/mnras/staa3602</a>).</li>
+        <li><strong>Non-affiliation:</strong> Sky Hunter and Nymrel are not affiliated with or endorsed by Vera C. Rubin Observatory, NSF, DOE, or Fink.</li>
+      </ul>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div><strong>Sky Hunter</strong> · Built by <a href="https://nymrel.com" target="_blank" rel="noopener">Nymrel</a></div>
+      <div><a href="../">← Back to Live Explorer</a></div>
+    </div>
+  </footer>
+</body>
+</html>

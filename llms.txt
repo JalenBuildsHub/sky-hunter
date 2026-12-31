@@ -1,0 +1,30 @@
+# Sky Hunter
+
+> Live, deterministic Vera C. Rubin Observatory (LSST) public alert light-curve explorer and candidate triage workbench built by Nymrel Labs.
+
+## Canonical URLs
+
+- Live Explorer: https://jalenbuildshub.github.io/sky-hunter/
+- Rubin Alert Field Guide: https://jalenbuildshub.github.io/sky-hunter/guide/
+- Methodology & Rubin Data Policy: https://jalenbuildshub.github.io/sky-hunter/methodology/
+- Source Repository: https://github.com/JalenBuildsHub/sky-hunter
+- Nymrel Labs Reference Implementation: https://github.com/nymrel/labs/tree/main/lanes/sky
+
+## What Sky Hunter Does
+
+- Queries world-public Rubin LSST alert photometry (`r:` fields only) on demand from the Fink community broker (`https://api.lsst.fink-portal.org/api/v1/sources`) for any explicit 64-bit `diaObjectId`.
+- Runs the frozen deterministic candidate triage rule ported from `nymrel/labs/lanes/sky/lane.py` (integer TAI night medians, >=7 same-band nights, 90-day robust MAD baseline, >=5-sigma same-sign shift across the latest two nights, glint exclusion, SNR >= 5).
+- Explicitly abstains when same-band observation coverage is below 7 nights instead of inventing a confidence score.
+- Generates deep-linkable URLs (`?object=<diaObjectId>&band=<band>`) and deterministic 1200x630 PNG evidence cards carrying SHA-256 payload receipts and citations.
+
+## Documented Public Example IDs
+
+- `313699514821640259` — i-band brightening flagged in historical replay (`https://jalenbuildshub.github.io/sky-hunter/?object=313699514821640259&band=i`)
+- `313761043604045880` — i-band fade flagged in historical replay (`https://jalenbuildshub.github.io/sky-hunter/?object=313761043604045880&band=i`)
+- `170028510695916335` — Dec 2026 Fink TNS SN Ia proxy cohort object demonstrating honest abstention (`https://jalenbuildshub.github.io/sky-hunter/?object=170028510695916335`)
+
+## Scientific Boundaries & Attribution
+
+- Candidate prioritization only; never a discovery claim, classification, or calibrated statistical significance.
+- Uses NSF–DOE Vera C. Rubin Observatory LSST public alert data via Fink (Möller et al. 2021, MNRAS 501(3), 3272–3288, doi:10.1093/mnras/staa3602).
+- Independent open tool built by Nymrel (JalenBuilds LLC). Not affiliated with or endorsed by Vera C. Rubin Observatory, NSF, DOE, or Fink.

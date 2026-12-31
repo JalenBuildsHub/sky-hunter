@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>How to Inspect a Vera C. Rubin Observatory Discovery Headline in 60 Seconds | Sky Hunter</title>
+  <meta name="description" content="Plain-English guide to reading Vera C. Rubin Observatory (LSST) live transient alerts, diaObjectId numbers, ugrizy bands, difference-image flux, and why abstention beats hype.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://jalenbuildshub.github.io/sky-hunter/guide/">
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Sky Hunter by Nymrel Labs">
+  <meta property="og:title" content="How to Inspect a Vera C. Rubin Observatory Discovery Headline in 60 Seconds">
+  <meta property="og:description" content="Decode Rubin LSST public alerts, diaObjectId light curves, difference-image flux (nJy), and glints using public Fink broker data.">
+  <meta property="og:url" content="https://jalenbuildshub.github.io/sky-hunter/guide/">
+  <meta property="og:image" content="https://jalenbuildshub.github.io/sky-hunter/assets/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How to Inspect a Vera C. Rubin Observatory Discovery Headline in 60 Seconds">
+  <meta name="twitter:description" content="Decode Rubin LSST public alerts, diaObjectId light curves, difference-image flux, and glints in 60 seconds.">
+  <meta name="twitter:image" content="https://jalenbuildshub.github.io/sky-hunter/assets/og-card.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "How to Inspect a Vera C. Rubin Observatory Discovery Headline in 60 Seconds",
+        "description": "Plain-English guide to verifying Vera C. Rubin Observatory LSST public alerts using Fink broker photometry and Sky Hunter.",
+        "datePublished": "2026-12-31",
+        "dateModified": "2026-12-31",
+        "mainEntityOfPage": "https://jalenbuildshub.github.io/sky-hunter/guide/",
+        "author": { "@id": "https://nymrel.com/#organization" },
+        "publisher": { "@id": "https://nymrel.com/#organization" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Are Vera C. Rubin Observatory (LSST) alerts public?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Under Rubin Data Policy (DPOL-301), LSST alert packets and prompt light curves are world-public and distributed through community brokers such as Fink."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is a Rubin diaObjectId?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A diaObjectId is a 64-bit decimal catalog identifier assigned to a sky position where Rubin's difference-image analysis (DIA) detected brightness or position changes across one or more alerts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why can difference-image flux be negative?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Difference-image PSF flux measures brightness relative to a deep reference template. A negative value in nanojanskys (nJy) means the source was fainter during that visit than in the reference image."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does a Sky Hunter candidate flag mean a confirmed supernova or asteroid discovery?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Sky Hunter performs deterministic candidate prioritization only. Confirming a real astrophysical transient requires difference-image cutouts, forced photometry, external catalog cross-matches (such as TNS or MPC), and independent astronomer review."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark" aria-hidden="true">SH</span>
+        <span>Sky Hunter</span>
+        <span class="brand-sub">Rubin LSST</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary">
+        <ul>
+          <li><a href="../">Live Explorer</a></li>
+          <li><a href="./" aria-current="page">Rubin Alert Guide</a></li>
+          <li><a href="../methodology/">Method &amp; Data Policy</a></li>
+          <li><a href="https://github.com/nymrel/labs/tree/main/lanes/sky" target="_blank" rel="noopener">Nymrel Labs Source ↗</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container prose" tabindex="-1">
+    <span class="eyebrow">Public Field Guide · Updated Dec 31, 2026</span>
+    <h1 style="margin: 0; font-size: clamp(1.8rem, 4vw, 2.7rem); line-height: 1.15;">How to Inspect a Vera C. Rubin Observatory Discovery Headline in 60 Seconds</h1>
+    <p class="hero-lead">
+      When headlines break about a new Rubin Observatory supernova, near-Earth asteroid, mini-moon, or dwarf planet candidate,
+      you do not have to guess what the telescope actually measured. Rubin's alert stream is world-public—and you can inspect the raw light curve yourself.
+    </p>
+
+    <div class="panel">
+      <h2>Step 1 — Grab the 64-bit <code class="mono">diaObjectId</code></h2>
+      <p class="muted">
+        Every transient or variable sky source detected in Rubin's difference-image pipeline gets a 64-bit decimal catalog identifier such as
+        <a href="../?object=313699514821640259&band=i"><code class="mono">313699514821640259</code></a> or
+        <a href="../?object=313761043604045880&band=i"><code class="mono">313761043604045880</code></a>.
+        Always keep it as an exact text string—standard JavaScript floating-point numbers silently round 18-digit IDs!
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2>Step 2 — Check the Band (<code class="mono">u g r i z y</code>) and Sign of Difference Flux</h2>
+      <p class="muted">
+        Rubin observes through six filters (<code class="mono">u, g, r, i, z, y</code>). Never mix filters when judging whether an object brightened or faded.
+        Each alert reports <code class="mono">r:psfFlux</code> (difference-image flux in nanojanskys, nJy) relative to a reference sky template:
+        positive means brighter than the template, negative means fainter.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2>Step 3 — Watch for Glints, One-Night Outliers, and Thin Coverage</h2>
+      <ul class="muted">
+        <li><strong>Satellite glints &amp; artifacts:</strong> Sky Hunter drops rows flagged with <code class="mono">r:glint_trail = true</code> and detections below SNR 5.</li>
+        <li><strong>Two-night confirmation:</strong> A single noisy frame is never enough—both of the last two same-band nights must shift in the same direction within 7 days.</li>
+        <li><strong>Explicit abstention:</strong> If an object has fewer than 7 same-band TAI nights (like early-window alerts in the <a href="../?object=170028510695916335">Dec 2026 proxy cohort</a>), Sky Hunter abstains instead of pretending to know.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>Step 4 — Open the Live Explorer &amp; Share the Evidence Card</h2>
+      <p class="muted">
+        Inspect a live object, copy its deep link (<code class="mono">?object=&lt;id&gt;&amp;band=i</code>), or download a deterministic 1200×630 PNG card with the SHA-256 payload digest and full Rubin/Fink citations intact.
+      </p>
+      <p style="margin-block-end:0;"><a class="btn btn-primary" href="../">Open Sky Hunter Live Explorer →</a></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div><strong>Sky Hunter</strong> · Built by <a href="https://nymrel.com" target="_blank" rel="noopener">Nymrel</a></div>
+      <div>Data: NSF–DOE Rubin LSST public alerts via Fink (<a href="https://doi.org/10.1093/mnras/staa3602" target="_blank" rel="noopener">Möller et al. 2021</a>).</div>
+    </div>
+  </footer>
+</body>
+</html>
