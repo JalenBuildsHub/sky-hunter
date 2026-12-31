@@ -156,6 +156,22 @@ body {
   background: var(--bg-soft);
 }
 
+@media (max-width: 720px) {
+  .site-header {
+    position: static;
+  }
+
+  .header-inner {
+    gap: 8px 14px;
+    padding-block: 10px;
+  }
+
+  .primary-nav a {
+    padding: 4px 10px;
+    font-size: 0.86rem;
+  }
+}
+
 main {
   padding-block: 32px 64px;
 }

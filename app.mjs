@@ -116,7 +116,7 @@ function renderLightCurveSvg(report) {
   const nights = report.nights;
   const W = 820;
   const H = 310;
-  const pad = { l: 76, r: 24, t: 24, b: 44 };
+  const pad = { l: 76, r: 28, t: 24, b: 44 };
   const pw = W - pad.l - pad.r;
   const ph = H - pad.t - pad.b;
 
@@ -187,12 +187,14 @@ function renderLightCurveSvg(report) {
     })
     .join("");
 
-  const xLabels = [minDay, Math.round((minDay + maxDay) / 2), maxDay]
-    .filter((v, idx, arr) => arr.indexOf(v) === idx)
-    .map(
-      (d) =>
-        `<text x="${sx(d).toFixed(1)}" y="${H - 12}" fill="#9eb2d4" font-size="11" font-family="ui-monospace, monospace" text-anchor="middle">MJD ${d} (${mjdToDateLabel(d)})</text>`,
-    )
+  const uniqueX = [minDay, Math.round((minDay + maxDay) / 2), maxDay].filter(
+    (v, idx, arr) => arr.indexOf(v) === idx,
+  );
+  const xLabels = uniqueX
+    .map((d, idx) => {
+      const anchor = idx === 0 ? "start" : idx === uniqueX.length - 1 ? "end" : "middle";
+      return `<text x="${sx(d).toFixed(1)}" y="${H - 12}" fill="#9eb2d4" font-size="11" font-family="ui-monospace, monospace" text-anchor="${anchor}">MJD ${d} (${mjdToDateLabel(d)})</text>`;
+    })
     .join("");
 
   const titleText = `Rubin LSST ${report.band}-band difference-image flux light curve for diaObjectId ${report.object_id} across ${nights.length} TAI nights.`;
